@@ -27,3 +27,27 @@ def test_extension(request, golden):
     html = soup.prettify().rstrip("\n")
     html = re.sub(r"^( *)", r"\1\1", html, flags=re.MULTILINE)
     assert html == golden.out["output"]
+
+
+@pytest.mark.parametrize(
+    ("config", "caution_class"),
+    [
+        ({}, "danger"),
+        ({"caution_as_danger": True}, "danger"),
+        ({"caution_as_danger": False}, "caution"),
+    ],
+)
+def test_github_caution_class(config, caution_class):
+    md = Markdown(
+        extensions=["github-callouts", "admonition"],
+        extension_configs={"github-callouts": config},
+    )
+    html = md.convert(
+        "> [!CAUTION]\n> Keep a separate copy.\n\n!!! Danger\n\n    This is a danger."
+    )
+    soup = bs4.BeautifulSoup(html, features="html.parser")
+    assert [block["class"] for block in soup.select("div.admonition")] == [
+        ["admonition", caution_class],
+        ["admonition", "danger"],
+    ]
+    assert [title.get_text() for title in soup.select(".admonition-title")] == ["Caution", "Danger"]

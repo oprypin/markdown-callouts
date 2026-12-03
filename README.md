@@ -94,6 +94,14 @@ The syntax is:
 > Lorem ipsum dolor sit amet.
 ```
 
+By default, `[!CAUTION]` uses the `danger` CSS class. To style Caution alerts separately from Danger admonitions, set `caution_as_danger` to `false`. This gives Caution alerts the `caution` class.
+
+```yaml
+markdown_extensions:
+  - github-callouts:
+      caution_as_danger: false
+```
+
 ---
 
 **Continue to the [documentation site][].**
